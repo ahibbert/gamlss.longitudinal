@@ -1,4 +1,5 @@
 test_that("public inference consumers use corrected fresh and cached uncertainty", {
+  validation_output_dir <- withr::local_tempdir(pattern = "continuous-inference-consumers-")
   old <- options(gamlss.longitudinal.copula_backend = "native")
   on.exit(options(old), add = TRUE)
   base <- curvature_model_fixture()

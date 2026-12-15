@@ -132,9 +132,27 @@ test_that("CG reloads a partial standalone Hessian dependency set", {
 test_that("standalone CG source loading produces the independently checked Hessian", {
   old <- options(gamlss.longitudinal.copula_backend = "native")
   on.exit(options(old), add = TRUE)
+  source_roots <- c(
+    test_path("..", ".."),
+    test_path("..", "..", "00_pkg_src", "gamlss.longitudinal")
+  )
+  source_files <- lapply(source_roots, .gl_cg_hessian_source_paths)
+  source_root <- which(vapply(
+    source_files,
+    function(paths) all(file.exists(paths)),
+    logical(1L)
+  ))
+  if (!length(source_root)) {
+    stop(
+      "Could not locate the complete package R source tree for the standalone CG test. Checked: ",
+      paste(normalizePath(source_roots, winslash = "/", mustWork = FALSE), collapse = "; "),
+      call. = FALSE
+    )
+  }
+  source_root <- source_roots[[source_root[[1L]]]]
   loaded <- new.env(parent = environment(.gl_ensure_cg_hessian_available))
   loaded$calc_analytical_hessian <- function(...) stop("Stale partial Hessian")
-  .gl_ensure_cg_hessian_available(package_root = test_path("..", ".."),
+  .gl_ensure_cg_hessian_available(package_root = source_root,
     exists_fn = function(name, mode) exists(name, envir = loaded, mode = mode, inherits = FALSE),
     source_fn = function(file, local) sys.source(file, envir = loaded))
   object <- curvature_model_fixture("t")

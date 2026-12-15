@@ -132,7 +132,8 @@ make_publication_helper_object <- function() {
     vcov = list(overall = V),
     se = list(overall = stats::setNames(sqrt(diag(V)), names(object$par))),
     method = "analytical",
-    method_requested = "analytical"
+    method_requested = "analytical",
+    continuous_curvature = gamlss.longitudinal:::.gl_vcov_continuous_curvature_marker(object)
   )
   object$vcov_meta <- list(
     numderiv = FALSE,
@@ -145,6 +146,7 @@ make_publication_helper_object <- function() {
 
 test_that("tidy method returns broom-compatible coefficient columns", {
   object <- make_publication_helper_object()
+  expect_true(gamlss.longitudinal:::.can_use_cached_vcov(object, method = "analytical"))
 
   out <- generics::tidy(object, conf.level = 0.9)
 
