@@ -44,19 +44,13 @@ The [standards crosswalk](inst/standards/ropensci-srr-compliance.md) records
 standards evidence and remaining work; [method traceability](inst/standards/method-traceability.csv)
 maps package source files to tests.
 
-Paper replication lives in the separate
-[paper repository](https://github.com/ahibbert/working-paper-gamlss-long).
-Its [reviewer guide](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/REVIEWER.md)
-and [current results guide](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/CURRENT-RESULTS.md)
-are published in that private repository and require granted access. They describe
-the consolidated author results, exact source pairing and known GEE limitation.
-The complete reviewer release remains in preparation. Use the exact software and paper revisions named in the eventual
-release record, for either clones or archives; do not mix branch heads.
-
-That guide defines workspace assembly, the `smoke`, `paper` and `full` paper
-profiles, outputs and release checks. Package tests and the new-user smoke test
-do not establish that those paper profiles reproduce the manuscript. See also
-[vignettes/jss-start-here.Rmd](vignettes/jss-start-here.Rmd) for the package tour.
+Paper replication starts at the
+[versioned v17 reviewer release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17).
+Begin with `START-HERE.md` in the release assets. It explains how to verify
+the downloads, use the `smoke`, `paper`, and `full` profiles, and replay the
+accepted publication files from the pinned sources and inputs. For a tour of the R package itself,
+see
+[vignettes/jss-start-here.Rmd](vignettes/jss-start-here.Rmd).
 
 ## References
 
