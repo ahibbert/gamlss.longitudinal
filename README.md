@@ -4,6 +4,8 @@ Fit longitudinal GAMLSS models with first-order copula dependence. Covariates
 can enter the predictors for the marginal distributions and for within-subject
 dependence.
 
+The package is under active development.
+
 ## Install
 
 ```r
