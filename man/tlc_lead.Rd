@@ -18,7 +18,7 @@ Derived from \code{ALA::tlc}, ALA 1.0, distributed under GPL-3.
 Treatment of Lead-exposed Children Trial Group (2000), "Safety and
 Efficacy of Succimer in Toddlers with Blood Lead Levels of 20--44
 micrograms/dL", \emph{Pediatric Research}, 48, 593--599. See
-\url{https://r-forge.r-project.org/projects/applong/}.
+\doi{10.1203/00006450-200011000-00007}.
 }
 \usage{
 tlc_lead

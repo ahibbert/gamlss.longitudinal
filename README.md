@@ -48,9 +48,9 @@ Paper replication starts at the
 [versioned v17 reviewer release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17).
 Open [START-HERE.md](https://github.com/ahibbert/gamlss.longitudinal/releases/download/paper-replication-v17/START-HERE.md) for setup and verification instructions.
 
-- **Inspect the matched code.** Extract the [matched source ZIP](https://github.com/ahibbert/gamlss.longitudinal/releases/download/paper-replication-v17/gamlss-longitudinal-v17-matched-source.zip) and browse the package in `R/` and the paper analysis in `paper/`. You can open it with any ZIP tool.
-- **Run the replication.** Download the [reviewer archive (`.tar.gz`)](https://github.com/ahibbert/gamlss.longitudinal/releases/download/paper-replication-v17/gamlss-longitudinal-reviewer-v17.tar.gz). It includes the pinned source, analysis inputs and the launcher for `verify`, `smoke`, `paper` and `full`.
-- **Reconstruct the manuscript assets.** Use the [publication replay ZIP](https://github.com/ahibbert/gamlss.longitudinal/releases/download/paper-replication-v17/gamlss-longitudinal-v17-publication-replay.zip) to stage the 42 verified external publication files.
+- **Inspect the matched code.** Extract the `gamlss-longitudinal-v17-matched-source.zip` and browse the package in `R/` and the paper analysis in `paper/`. You can open it with any ZIP tool.
+- **Run the replication.** Download the `gamlss-longitudinal-reviewer-v17.tar.gz`. It includes the pinned source, analysis inputs and the launcher for `verify`, `smoke`, `paper` and `full`.
+- **Reconstruct the manuscript assets.** Use the `gamlss-longitudinal-v17-publication-replay.zip` to stage the 42 verified external publication files.
 
 For a tour of the R package, see [the worked example](vignettes/jss-start-here.Rmd).
 

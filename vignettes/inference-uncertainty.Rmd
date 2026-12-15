@@ -261,20 +261,37 @@ be reported with the independence assumption and compared only with fits using
 the same observed rows and segmented objective. Numerical integration of
 dependence across gaps is not implemented.
 
-The ordinary model-Hessian covariance is deliberately unavailable for this
-composite objective. Use subject-cluster sandwich covariance or bootstrap
-sensitivity instead:
+For this composite objective, a request for the ordinary model-Hessian
+covariance warns and redirects to subject-cluster sandwich inference. Request
+that method explicitly so the returned details identify the covariance that
+was actually used:
 
 ```{r segmented-inference}
-hessian_error <- tryCatch(
-  vcov(segmented_fit, method = "analytical"),
-  error = identity
+segmented_vcov <- vcov(
+  segmented_fit,
+  method = "sandwich",
+  details = TRUE
 )
-conditionMessage(hessian_error)
-
-segmented_vcov <- vcov(segmented_fit, method = "sandwich")
-attr(segmented_vcov, "method")
+segmented_vcov$method
+segmented_vcov$hessian_diagnostics$bread_method
+data.frame(
+  term = names(segmented_vcov$se$cluster_robust),
+  model_based_se = unname(segmented_vcov$se$model_based),
+  cluster_robust_se = unname(segmented_vcov$se$cluster_robust),
+  row.names = NULL
+)
 ```
+
+The model-based standard errors use the inverse Hessian as the sandwich
+**bread**; the clustered standard errors combine that bread with variability
+in subject-level score contributions. Their side-by-side display is a
+descriptive sensitivity comparison, while the subject-cluster result is the
+reported inference for this segmented objective. Cluster-robust inference is
+still an approximation and can be sensitive when there are few or influential
+subjects. A subject-cluster bootstrap that refits the same segmented model is
+another useful sensitivity analysis; compare its coefficient spread and
+intervals with these standard errors, and report failed refits and the number
+of successful replicates.
 
 ## Parametric bootstrap
 

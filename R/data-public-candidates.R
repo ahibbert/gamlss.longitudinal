@@ -16,7 +16,7 @@
 #'   Treatment of Lead-exposed Children Trial Group (2000), "Safety and
 #'   Efficacy of Succimer in Toddlers with Blood Lead Levels of 20--44
 #'   micrograms/dL", *Pediatric Research*, 48, 593--599. See
-#'   \url{https://r-forge.r-project.org/projects/applong/}.
+#'   \doi{10.1203/00006450-200011000-00007}.
 #' @seealso [gamlss_longitudinal()]
 "tlc_lead"
 
@@ -116,7 +116,7 @@
 #' }
 #' @source Derived from `pglm::PatentsRDUS`, pglm 0.2-4, distributed under
 #'   GPL (>= 2). Hall, Griliches, and Hausman (1986), "Patents and R&D: Is
-#'   There a Lag?" See \url{https://stat.ethz.ch/CRAN/web/packages/pglm/refman/pglm.html}.
+#'   There a Lag?" See \url{https://CRAN.R-project.org/package=pglm}.
 #' @seealso [gamlss_longitudinal()]
 "patents_panel"
 
