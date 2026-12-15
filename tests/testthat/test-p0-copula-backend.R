@@ -208,6 +208,23 @@ test_that("fast count-family paths cover every supported standard count margin",
         do.call(density_fun, c(row_args, log = log))
       }, numeric(1))
     }
+    reference_probability <- function(lower.tail = TRUE, log.p = FALSE) {
+      if (!family %in% c("NBI", "ZINBI")) {
+        return(do.call(cdf_fun, c(cdf_args, lower.tail = lower.tail, log.p = log.p)))
+      }
+
+      # gamlss.dist 6.1-11 drops the Poisson-limit rows from pNBI.
+      # Summing the tested count masses also gives an independent ZINBI CDF.
+      cdf <- vapply(seq_along(args$q), function(ii) {
+        parameters <- lapply(cases[[family]], `[[`, ii)
+        counts <- seq.int(0, args$q[[ii]])
+        sum(vapply(counts, function(x) {
+          do.call(density_fun, c(list(x = x), parameters))
+        }, numeric(1)))
+      }, numeric(1))
+      if (!lower.tail) return(if (log.p) log1p(-cdf) else 1 - cdf)
+      if (log.p) log(cdf) else cdf
+    }
 
     expect_equal(
       .call_fast_count_family("d", family, args),
@@ -223,7 +240,7 @@ test_that("fast count-family paths cover every supported standard count margin",
     )
     expect_equal(
       .call_fast_count_family("p", family, args),
-      do.call(cdf_fun, cdf_args),
+      reference_probability(),
       tolerance = 1e-12,
       info = paste(family, "CDF")
     )
@@ -231,7 +248,7 @@ test_that("fast count-family paths cover every supported standard count margin",
       .call_fast_count_family(
         "p", family, c(args, lower.tail = FALSE, log.p = TRUE)
       ),
-      do.call(cdf_fun, c(cdf_args, lower.tail = FALSE, log.p = TRUE)),
+      reference_probability(lower.tail = FALSE, log.p = TRUE),
       tolerance = 1e-10,
       info = paste(family, "log survival")
     )

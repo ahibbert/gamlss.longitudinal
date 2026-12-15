@@ -5,6 +5,7 @@
   margin_pars <- names(mm$x)[names(mm$x) %in% c("mu", "sigma", "nu", "tau")]
   dfun_name <- paste0("d", margin_dist$family[1])
   dfun <- eval(parse(text = dfun_name))
+  dfun <- .gl_resolve_margin_density(margin_dist, dfun)
 
   base_args <- list(x = response, log = TRUE)
   for (pn in margin_pars) {

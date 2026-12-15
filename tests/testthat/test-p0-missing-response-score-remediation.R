@@ -31,6 +31,85 @@ missing_score_direct_cdf <- function(family, spec, response) {
   }, numeric(1))
 }
 
+test_that("standard ZISICHEL density matches its independent zero-inflation identity", {
+  margin <- gamlss.dist::ZISICHEL()
+  upstream_density <- gamlss.dist::dZISICHEL
+  args <- list(
+    x = c(0, 1, 0, 2, 3, 0),
+    mu = seq(1.5, 3, length.out = 6),
+    sigma = 0.5,
+    nu = -0.5,
+    tau = seq(0.1, 0.35, length.out = 6)
+  )
+  # Use a separate scalar base-family oracle, not dZISICHEL itself: 6.1-11
+  # returns one for positive counts and misassigns heterogeneous zero masses.
+  base_mass <- vapply(seq_along(args$x), function(i) {
+    gamlss.dist::dSICHEL(args$x[i], args$mu[i], args$sigma, args$nu)
+  }, numeric(1))
+  expected <- (1 - args$tau) * base_mass + ifelse(args$x == 0, args$tau, 0)
+  cache <- gamlss.longitudinal:::.build_margin_eval_cache(margin)
+  actual <- do.call(cache$margin_dFUN, args)
+  expect_equal(actual, expected, tolerance = 1e-12)
+  expect_equal(do.call(cache$margin_dFUN, c(args, log = TRUE)), log(expected),
+               tolerance = 1e-12)
+  expect_equal(
+    actual,
+    gamlss.dist::pZISICHEL(args$x, args$mu, args$sigma, args$nu, args$tau) -
+      gamlss.dist::pZISICHEL(args$x - 1, args$mu, args$sigma, args$nu, args$tau),
+    tolerance = 1e-12
+  )
+  nu_derivative <- Filter(function(x) identical(x$name, "dldv"), cache$margin_deriv_cache)[[1L]]$FUN
+  derivative_args <- args
+  names(derivative_args)[names(derivative_args) == "x"] <- "y"
+  h <- 1e-4
+  expected_nu_score <- vapply(seq_along(args$x), function(i) {
+    log_mass <- function(nu) {
+      base <- gamlss.dist::dSICHEL(args$x[i], args$mu[i], args$sigma, nu)
+      log((1 - args$tau[i]) * base + if (args$x[i] == 0) args$tau[i] else 0)
+    }
+    (log_mass(args$nu + h) - log_mass(args$nu - h)) / (2 * h)
+  }, numeric(1))
+  # The standard family uses a forward numerical derivative with delta=0.001;
+  # compare it with the independent central derivative at that precision.
+  expect_lt(max(abs(do.call(nu_derivative, derivative_args) - expected_nu_score)), 5e-5)
+  expect_identical(gamlss.dist::dZISICHEL, upstream_density)
+})
+
+test_that("ZISICHEL compatibility preserves support, recycling and custom functions", {
+  margin <- gamlss.dist::ZISICHEL()
+  density <- gamlss.longitudinal:::.gl_zisichel_density
+  expected_zero <- 0.15 + 0.85 * gamlss.dist::dSICHEL(0, 2, 0.5, -0.5)
+  expected_one <- 0.85 * gamlss.dist::dSICHEL(1, 2, 0.5, -0.5)
+  args <- list(x = c(NA_real_, -1, 0, 1, Inf), mu = 2, sigma = 0.5,
+               nu = -0.5, tau = 0.15)
+  expected <- c(NA_real_, 0, expected_zero, expected_one, 0)
+  expect_equal(do.call(density, args), expected, tolerance = 1e-12)
+  expect_equal(do.call(density, c(args, log = TRUE)), log(expected), tolerance = 1e-12)
+  expect_equal(density(0:3, mu = c(2, 3), sigma = 0.5, nu = -0.5, tau = 0.15),
+               density(0:3, mu = c(2, 3, 2, 3), sigma = 0.5, nu = -0.5, tau = 0.15))
+  expect_true(is.na(density(1, mu = NA_real_)))
+  expect_error(density(1, tau = 1), "tau must")
+  expect_error(density(1, sigma = 0), "sigma must")
+
+  custom_density <- function(x, mu = 1, sigma = 1, nu = -0.5, tau = 0.1,
+                             log = FALSE) rep(0.25, length(x))
+  expect_identical(
+    gamlss.longitudinal:::.gl_resolve_margin_density(margin, custom_density),
+    custom_density
+  )
+  custom_derivative <- function(y, mu, sigma, nu, tau) rep(17, length(y))
+  margin$dldv <- custom_derivative
+  cache <- gamlss.longitudinal:::.build_margin_eval_cache(margin)
+  derivative <- Filter(function(x) identical(x$name, "dldv"), cache$margin_deriv_cache)[[1L]]
+  expect_identical(derivative$FUN, custom_derivative)
+
+  attr(margin, "fixed_family_args") <- list(custom = 1)
+  expect_identical(
+    gamlss.longitudinal:::.gl_resolve_margin_density(margin, gamlss.dist::dZISICHEL),
+    gamlss.dist::dZISICHEL
+  )
+})
+
 test_that("missing-safe CDF evaluation covers paper margins and missingness patterns", {
   skip_if_not_installed("gamlss.dist")
   families <- c(
@@ -128,7 +207,7 @@ missing_score_discrete_oracle <- function(family, copula, missing = integer()) {
   }), margin_par)
   mm$theta <- matrix(1, nrow = n, dimnames = list(NULL, "intercept"))
   eta_inv <- lapply(spec[margin_par], rep, n)
-  eta_inv$theta <- rep(if (identical(copula, "C")) 1.2 else 0.3, n)
+  eta_inv$theta <- rep(switch(copula, C = 1.2, G = 1.5, 0.3), n)
   pair_cache <- gamlss.longitudinal:::build_copula_pair_cache(response, time, subject)
   calc_lik <- gamlss.longitudinal:::calc_likelihood_minimal(
     eta_inv, mm = mm, margin_dist = missing_score_family(family),
