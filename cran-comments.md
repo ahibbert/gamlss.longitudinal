@@ -13,15 +13,15 @@ Current readiness targets:
 * user-facing diagnostic wrappers (`plot_terms()` and
   `plot_copula_diagnostics()`) with compatibility shims for older plotting
   entry points;
-* CRAN-only smoke replication in `inst/jss-replication/` and a full,
-  CRAN-excluded JSS workflow in `paper/`.
+* optional package coverage example in `inst/jss-replication/` and a pinned
+  paper workflow in the v17 reviewer release.
 
 This file should be updated again with platform-specific win-builder, r-hub,
 macOS, Linux, and R-devel results before submission. GitHub Actions contains a
 Linux/macOS/Windows/R-devel matrix, but remote CI status should be recorded here
 from the submission commit.
 
-Current local baseline, run on 2026-06-14 on Windows 11 x64 with R 4.4.1:
+Historical 0.1.0 baseline, run on 2026-06-14 on Windows 11 x64 with R 4.4.1:
 
 * `devtools::document()`: pass. Local roxygen2 7.3.2 reports that the package
   was previously documented with roxygen2 7.3.3; no documentation generation

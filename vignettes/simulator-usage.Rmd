@@ -165,11 +165,11 @@ head(dataset)
 
 ## Simulation from a fitted model
 
-The alternative simulation use case generates unconditional model-implied
-trajectories from a fitted `gamlss.longitudinal` object. This can support
-parametric simulation, scenario analysis, or model checking. It does not
-condition later responses on a subject's earlier observed outcomes and is not a
-subject-specific forecasting method.
+Simulation from a fitted `gamlss.longitudinal` object supports scenario
+analysis and model checking. The default `condition_on = NULL` generates
+unconditional trajectories. To draw future responses conditional on prior
+outcomes, use `condition_on = "fitted"` or supply a history data frame, and
+pass only future rows in `newdata`.
 
 We first fit a compact model to the `dataset` created above. The fitted formulas
 capture its main treatment, time, age, scale, and dependence terms.
@@ -266,9 +266,10 @@ the default `missingness = "auto"` switches to the segmented likelihood with a
 warning. With the explicit `missingness = "segment"` contract, separate
 contiguous observed segments are treated as independent during estimation.
 
-These rules govern estimation rather than missingness generation. `simulate()`
-returns model-implied complete response trajectories for the fitted or supplied
-panel; it does not reproduce the original missingness process unless the user
-reapplies one. Parameters from a segmented fit still inherit that estimation
-assumption. Numerical integration of dependence across gaps is not currently
-implemented.
+These rules govern estimation rather than missingness generation. By default,
+`simulate(fit)` preserves `NA` values at rows where the fitted response was
+missing. Supply `newdata` containing all target rows to simulate trajectories
+for that panel; simulation does not reproduce the original missingness process
+unless the user reapplies one. Parameters from a segmented fit still inherit
+that estimation assumption. Numerical integration of dependence across gaps is
+not currently implemented.

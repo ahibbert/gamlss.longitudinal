@@ -192,6 +192,7 @@ from its extracted `candidate-v17` directory.
 
 The `smoke` profile checks installation and representative workflows. The
 `paper` profile uses fewer simulation replicates and reuses the saved ACTG fit.
-The `full` profile runs the full analysis and refits the final ACTG model.
-The release guide describes which analyses use archived evidence and how to
-stage the verified manuscript assets.
+The `full` profile runs the registered simulations and refits the primary
+ACTG model. It uses archived ACTG screening, model-selection and
+gap-sensitivity results and the bundled Windows missingness results.
+`START-HERE.md` also explains how to stage the verified manuscript assets.

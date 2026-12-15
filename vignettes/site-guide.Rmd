@@ -24,10 +24,10 @@ Use this page as the landing point for the main workflows and support articles.
 
 Please report bugs or issues at https://github.com/ahibbert/gamlss.longitudinal/issues.
 
-For details on the mathematical framework, optimiser, or model performance,
-see:
-
-- https://arxiv.org/abs/2410.11892
+For the package paper's replication materials, see the
+[v17 release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17).
+For the related bivariate methods comparison, see the
+[earlier preprint](https://arxiv.org/abs/2410.11892).
 
 ## Start here
 

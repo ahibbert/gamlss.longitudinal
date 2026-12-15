@@ -19,7 +19,7 @@ navbar:
       href: https://gamlss.aydins-workbench.com
     longitudinal:
       text: gamlss.longitudinal
-      href: http://gamlsslongitudinal.aydins-workbench.com
+      href: https://gamlsslongitudinal.aydins-workbench.com/
 
 articles:
   - title: Start here
@@ -49,14 +49,21 @@ reference:
       - select_copula
       - select_joint_distribution
       - gamlss_longitudinal
+      - gamlss_longitudinal_control
+      - longitudinal_capabilities
       - summary.gamlss.longitudinal
+      - print.gamlss.longitudinal
       - coef.gamlss.longitudinal
       - vcov.gamlss.longitudinal
       - logLik.gamlss.longitudinal
+      - AIC.gamlss.longitudinal
       - gamlss_longitudinal_accessors
   - title: Inference and interpretation
     desc: Reportable intervals, hypothesis tests, likelihood comparisons, and effects.
     contents:
+      - inference_contracts
+      - inference_control
+      - "$.gamlss_longitudinal_vcov"
       - confint.gamlss.longitudinal
       - wald_test
       - likelihood_compare
@@ -77,6 +84,7 @@ reference:
       - copula_time_summary
       - plot_dist
       - plot_margin_fit
+      - plot_margin_comparison
       - plot_copula_fit
       - plot.gamlss.longitudinal
       - plot.copula_time_summary
@@ -85,6 +93,7 @@ reference:
       - plot_terms
       - plot_fixed_terms
       - plot_smooth_terms
+      - theme_gamlss_longitudinal
   - title: Simulation and benchmarks
     desc: Data generators and opt-in comparator benchmarks.
     contents:
@@ -103,3 +112,12 @@ reference:
     desc: Small helper functions used in simulation examples.
     contents:
       - starts_with("sim_")
+  - title: Example datasets
+    contents:
+      - actg_cd4
+      - epilepsy_counts
+      - patents_panel
+      - pbc_prothrombin
+      - skin_cancer
+      - tlc_lead
+      - vietnam_steps
