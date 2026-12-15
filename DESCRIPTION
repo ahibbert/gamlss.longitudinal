@@ -48,6 +48,7 @@ Suggests:
     geepack,
     lme4,
     mvtnorm,
+    numDeriv,
     pkgload,
     sodium,
     tinytex

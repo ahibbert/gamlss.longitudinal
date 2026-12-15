@@ -255,6 +255,7 @@
 
   pfun <- get(paste0("p", margin_dist$family[1]), envir = asNamespace("gamlss.dist"), mode = "function")
   dfun <- get(paste0("d", margin_dist$family[1]), envir = asNamespace("gamlss.dist"), mode = "function")
+  dfun <- .gl_resolve_margin_density(margin_dist, dfun)
 
   pair_ok <- as.logical(calc_lik$pair_complete)
   par1 <- calc_lik$copula_par1

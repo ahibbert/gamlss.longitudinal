@@ -9,6 +9,7 @@
 ^CONTRIBUTING\.md$
 ^REVIEW\.md$
 ^cran-comments\.md$
+^PACKAGE-NEXT-STEPS\.md$
 ^LICENSE\.md$
 ^THIRD-PARTY-NOTICES\.md$
 ^R \(testing\)$

@@ -20,8 +20,7 @@ Most reviewers need to answer four questions first:
 
 Use the route sections below for a first pass. Use
 `inst/standards/method-traceability.csv` for a complete audit of source files,
-tests and standards evidence. Paper artifact traceability is maintained in the
-companion repository described in route 6.
+tests and standards evidence. Route 6 links to the pinned paper release.
 
 The source files in `R/` use prefix-based names. For example, `model-*` files
 contain fitting, prediction, simulation, and fitted-object helpers;
@@ -189,40 +188,16 @@ Evidence: `tests/testthat/test-p0-benchmark-*.R`,
 
 ### 6. JSS Paper Replication
 
-The manuscript and its replication workflow live in the separate
-[paper repository](https://github.com/ahibbert/working-paper-gamlss-long), outside this
-software checkout and the installed R package.
+Open [START-HERE.md](https://github.com/ahibbert/gamlss.longitudinal/releases/download/paper-replication-v17/START-HERE.md)
+on the [v17 release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17).
+The matched source ZIP exposes the package and paper code for inspection. The
+reviewer archive supplies the pinned inputs and the runner. The publication
+replay ZIP stages the 42 verified external manuscript files.
 
-Start with its [reviewer guide](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/REVIEWER.md).
-This is a release-preparation draft at its intended publication location, not a
-claim that the prepared files are already published or that all three profiles
-have passed. Use the exact package/paper source pair identified in the final
-release record. Follow its clone/archive assembly and environment instructions;
-run paper commands from that assembled workspace, not this package checkout.
-
-The three paper profiles have distinct purposes:
-
-- `smoke` checks installation and a small synthetic workflow.
-- `paper` rebuilds assets from versioned analysis-ready inputs and refits the
-  declared ACTG application analyses.
-- `full` recomputes the declared simulation and timing studies and application
-  analyses before rebuilding their assets.
-
-Both `paper` and `full` retain the declared historical ACTG selection ledgers;
-the final ACTG fits and post-fit analyses are separate computations. Consult the
-guide for the precise scope, retained warnings and uncertainty eligibility.
-
-In the paired paper revision, inspect [paper/manifest.csv](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/manifest.csv),
-[paper/_targets.R](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/_targets.R),
-[paper/replicate.R](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/replicate.R)
-and [paper/tests](https://github.com/ahibbert/working-paper-gamlss-long/tree/main/paper/tests).
-These branch links help navigation; the release's pinned revisions govern
-reproduction. Its [submission checklist](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/jss-submission-checklist.md)
-tracks additional manuscript and submission gates.
-
-The package checks in route 7 and the installed new-user smoke script in the
-README review the software. Neither substitutes for the three paper-profile
-runs, output checks or the independent reviewer rehearsal.
+Use `paper/manifest.csv` in the pinned source to trace paper inputs and outputs.
+The release record identifies the source revisions and reports the verification
+scope for each profile. Run the paper commands from the extracted reviewer
+archive.
 
 ### 7. CRAN And rOpenSci Review
 
@@ -284,7 +259,7 @@ unavailability when absent.
 | Copula/backend | `R/copula-*.R`, `R/joint-distribution-*.R` | copula and selection tests |
 | Benchmarks | `R/benchmark-*.R`, `R/select-margin-*.R` | benchmark/adoption tests |
 | Coverage | `R/coverage-*.R` | coverage tests |
-| Paper | Companion repository: `paper/_targets.R`, `paper/R/*.R`, `paper/manifest.csv` | Pinned paper tests, profile receipts and output checks; see route 6 |
+| Paper | Pinned v17 source: `paper/_targets.R`, `paper/R/*.R`, `paper/manifest.csv` | Profile receipts and output checks (route 6) |
 | Standards | `R/srr-stats-standards.R`, `inst/standards/*` | p2 standards tests |
 
 ## Reviewer Checklist
@@ -295,8 +270,7 @@ unavailability when absent.
 - Use `inst/standards/method-traceability.csv` for complete file coverage.
 - Use `inst/standards/ropensci-srr-compliance.md` for standards claims and
   remaining TODOs.
-- Use the paired paper repository's `paper/manifest.csv` for JSS
-  claim-to-artifact mapping; follow route 6 for release and rehearsal gates.
+- Use the pinned `paper/manifest.csv` for paper inputs and outputs (route 6).
 - Use `cran-comments.md` for final submission check results.
 
 ## Known Limitations
@@ -305,26 +279,9 @@ Remaining standards work should stay explicit rather than be implied as met.
 Current known limitations are tracked in
 `inst/standards/ropensci-srr-compliance.md`.
 
-Expected remaining review tasks:
+## Verification records
 
-- freeze final JSS manuscript tables and figures;
-- verify the assembled paper workflow end to end for all three profiles;
-- record final platform-specific CRAN/GitHub check results in
-  `cran-comments.md`;
-- decide whether legacy helpers can be removed after historical scripts are
-  reviewed;
-- update benchmark and coverage evidence if the comparison design changes.
-
-## Most Recent Local Verification
-
-Refresh this section immediately before CRAN submission or external review.
-The last full submission-readiness checkpoint recorded here was run on
-2026-06-14 on Windows 11 x64 with R 4.4.1. It recorded passing documentation,
-routine tests, extended tests, source build, CRAN-style check, URL check,
-spelling check, new-user smoke test, and default JSS smoke replication. The
-CRAN-style check had 0 ERRORs, 0 WARNINGs, and 3 NOTEs.
-
-That checkpoint is historical; it does not verify the current split repositories
-or the current paper profiles. Since then, the codebase has continued to change.
-
-Use `cran-comments.md` as the authoritative record for final submission checks.
+See [GitHub Actions](https://github.com/ahibbert/gamlss.longitudinal/actions)
+for package checks by commit, [cran-comments.md](cran-comments.md) for the
+historical package-check record, and the v17 release record for paper
+replication evidence.

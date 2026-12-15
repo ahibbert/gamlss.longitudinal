@@ -71,7 +71,7 @@ source licenses and attribution. The preparation script is
   `caf085e7f5d693efdb06a96057c6e1d9e132a9525b0bd6a595804e2b853659e3`.
 - Study: Hall, B. H., Griliches, Z., and Hausman, J. A. (1986), "Patents
   and R&D: Is There a Lag?", *International Economic Review*, 27, 265--283.
-- Documentation: <https://stat.ethz.ch/CRAN/web/packages/pglm/refman/pglm.html>.
+- Documentation: <https://CRAN.R-project.org/package=pglm>.
 - Modifications: reshaped/selected into an analysis-ready long panel, original
   CUSIP identifiers replaced by sequential integers, variable names clarified,
   and the outcome-derived `sumpat` field omitted.

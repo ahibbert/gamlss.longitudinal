@@ -184,6 +184,10 @@ returns the likelihood criteria but marks the reference as unverified or
 unavailable and leaves the p-value missing. AIC sorting is deliberately not
 used as a surrogate for nesting order.
 
+If a fuller model has a lower maximized log likelihood, `likelihood_compare()`
+raises an inference-unavailable error (`negative_likelihood_ratio`). Check the
+fits' convergence and optimization before drawing an inference.
+
 The comparison reports likelihood and likelihood ratio test results alongside other helpful details such as the change in degrees of freedom and other likelihood criteria that take into account effective degrees of freedom: AIC and BIC.
 
 ## Cluster-sandwich inference and intermittent gaps
@@ -202,9 +206,13 @@ attr(vc_sandwich, "method")
 attr(vc_sandwich, "inference_contract")$validity_status
 ```
 
-The sandwich route is especially important for the explicit segmented
-missingness objective. The ordinary likelihood accepts complete panels and
-observed prefixes followed by dropout. An intermittent gap errors by default:
+The sandwich route is especially important for the segmented missingness
+objective. The ordinary likelihood accepts complete panels and observed
+prefixes followed by dropout. This example deliberately sets
+`missingness = "error"` in its helper to demonstrate fail-fast behavior for an
+intermittent gap. The package default, `missingness = "auto"`, warns and uses
+the segmented likelihood; `missingness = "segment"` requests that behavior
+explicitly:
 
 ```{r segmented-missingness}
 gap_dat <- dat
@@ -261,20 +269,37 @@ be reported with the independence assumption and compared only with fits using
 the same observed rows and segmented objective. Numerical integration of
 dependence across gaps is not implemented.
 
-The ordinary model-Hessian covariance is deliberately unavailable for this
-composite objective. Use subject-cluster sandwich covariance or bootstrap
-sensitivity instead:
+For this composite objective, a request for the ordinary model-Hessian
+covariance warns and redirects to subject-cluster sandwich inference. Request
+that method explicitly so the returned details identify the covariance that
+was actually used:
 
 ```{r segmented-inference}
-hessian_error <- tryCatch(
-  vcov(segmented_fit, method = "analytical"),
-  error = identity
+segmented_vcov <- vcov(
+  segmented_fit,
+  method = "sandwich",
+  details = TRUE
 )
-conditionMessage(hessian_error)
-
-segmented_vcov <- vcov(segmented_fit, method = "sandwich")
-attr(segmented_vcov, "method")
+segmented_vcov$method
+segmented_vcov$hessian_diagnostics$bread_method
+data.frame(
+  term = names(segmented_vcov$se$cluster_robust),
+  model_based_se = unname(segmented_vcov$se$model_based),
+  cluster_robust_se = unname(segmented_vcov$se$cluster_robust),
+  row.names = NULL
+)
 ```
+
+The model-based standard errors use the inverse Hessian as the sandwich
+**bread**; the clustered standard errors combine that bread with variability
+in subject-level score contributions. Their side-by-side display is a
+descriptive sensitivity comparison, while the subject-cluster result is the
+reported inference for this segmented objective. Cluster-robust inference is
+still an approximation and can be sensitive when there are few or influential
+subjects. A subject-cluster bootstrap that refits the same segmented model is
+another useful sensitivity analysis; compare its coefficient spread and
+intervals with these standard errors, and report failed refits and the number
+of successful replicates.
 
 ## Parametric bootstrap
 
@@ -395,12 +420,10 @@ As noted previously, `predict()` provides marginal fitted quantities; its condit
 If the quantity of interest is the behavior of dependence in new model-implied
 datasets or under supplied covariate scenarios, simulation may be appropriate.
 
-We provide tooling to simulate complete response trajectories directly from a
-fitted `gamlss.longitudinal` object with `simulate(fit)`. These simulations use
-both the fitted marginal distributions and copula dependence structure. With
-`newdata`, they remain unconditional scenario trajectories: they do not
-condition later outcomes on a subject's earlier observed responses and are not
-subject-specific forecasts.
+`simulate(fit)` uses the fitted margins and copula. The default
+`condition_on = NULL` generates unconditional trajectories. For draws
+conditional on earlier outcomes, set `condition_on = "fitted"` or supply a
+history data frame, and pass only future rows in `newdata`.
 
 ```{r simulate}
 sim <- simulate(

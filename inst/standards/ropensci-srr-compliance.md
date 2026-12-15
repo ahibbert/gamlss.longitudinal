@@ -19,26 +19,21 @@ Status meanings:
   release work are needed before claiming full compliance.
 - Not applicable: intentionally out of package scope, with rationale documented.
 
-Latest local evidence, 2026-06-14 on Windows 11 x64 with R 4.4.1:
-`devtools::document()`, `devtools::test(reporter = "summary")`, opt-in extended
-`testthat::test_dir()`, `R CMD build .`, `R CMD check --as-cran --no-manual`,
-`urlchecker::url_check()`, `spelling::spell_check_package()`, the new-user smoke
-test, and the default JSS smoke replication all passed. The CRAN-style check had
-0 ERRORs, 0 WARNINGs, and 3 NOTEs: new submission plus optional `gamlss2`
-availability via `Additional_repositories`, local time verification, and
-unavailable local pandoc for checking `README.md`/`NEWS.md`.
+The 2026-06-14 package-check results are the historical baseline in
+`cran-comments.md`. [GitHub Actions](https://github.com/ahibbert/gamlss.longitudinal/actions)
+records current package checks by commit.
 
 ## General Standards
 
 | ID | Status | Evidence / change needed |
 |---|---|---|
-| G1.0 | Met | README lists published GAMLSS, copula, and VineCopula references. |
+| G1.0 | Met | README cites the GAMLSS and copula frameworks and links the related bivariate methods comparison. |
 | G1.1 | Met | README and CONTRIBUTING position the package relative to prior art. |
 | G1.2 | Met | README includes a lifecycle statement. |
 | G1.3 | Met | CONTRIBUTING defines the main statistical and workflow terms. |
 | G1.4 | Met | User-facing functions are roxygen2 documented and Rd files are generated. |
 | G1.4a | Met | Dense numerical/backend internals in `R/likelihood-*.R`, `R/model-fit.R`, `R/model-matrix.R`, `R/model-vcov.R`, `R/hessian-*.R`, and `R/copula-backend-*.R` have concise `@noRd` roxygen context. |
-| G1.5 | Met | Reproduction scaffolds are under `inst/jss-replication`; the correlation-misspecification benchmark runner is under `paper/R/08-simulation-sensitivity-correlation-misspecification/standard-model-benchmarking`. |
+| G1.5 | Met | The [v17 release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17) contains the pinned paper workflow. The package ships an optional coverage example in `inst/jss-replication`. |
 | G1.6 | Met | Comparator helpers support GEE, GLMM, GAM, and GAMLSS baselines when optional dependencies are present. |
 | G2.0 | Met | Length/scalar assertions exist for core controls and fitting inputs. |
 | G2.0a | Met | CONTRIBUTING documents scalar/vector expectations for the main APIs. |
@@ -54,7 +49,7 @@ unavailable local pandoc for checking `README.md`/`NEWS.md`.
 | G2.4c | Met | Character conversion is used for identifiers and report labels. |
 | G2.4d | Met | Factor and ordered-factor handling is documented and tested. |
 | G2.4e | Met | Formula/model-matrix machinery handles factor-to-design conversion. |
-| G2.5 | Met | README documents ordered/unordered factor behavior and formula/model-matrix routines enforce standard factor handling. |
+| G2.5 | Met | CONTRIBUTING documents factor handling, and the formula/model-matrix routines apply those rules. |
 | G2.6 | Partial/TODO | Main workflow is tabular; one-dimensional helper inputs need class pre-processing audit. |
 | G2.7 | Met | Data-frame-like inputs are normalized to base data frames for fitting. |
 | G2.8 | Met | Early pre-processing normalizes data, time, subject, formulas, and families. |

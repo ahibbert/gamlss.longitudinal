@@ -184,21 +184,15 @@ vignette("inference-uncertainty", package = "gamlss.longitudinal")
 
 ## Paper replication
 
-Paper replication lives in the separate
-[paper repository](https://github.com/ahibbert/working-paper-gamlss-long). Follow its
-[reviewer guide](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/REVIEWER.md), currently a
-release-preparation draft at its intended publication location. Use the exact
-software/paper source pair named in the release record and assemble a fresh
-workspace from those clones or archives before running the paper commands.
-The prepared guide and source pair are not yet a verified public release.
+Start at the [v17 paper replication release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17).
+Open `START-HERE.md` in the release assets for setup and verification commands.
+Use the matched source ZIP to inspect the pinned package and analysis code.
+Use the reviewer archive to verify the source and run the replication profiles
+from its extracted `candidate-v17` directory.
 
-The paper `smoke` profile checks a small synthetic workflow. The `paper`
-profile rebuilds assets from versioned analysis-ready inputs and refits the
-declared ACTG analyses; `full` recomputes the declared studies and application
-analyses. Both retain the historical ACTG selection ledgers. They are separate
-from package tests and the installed new-user smoke test.
-
-Use the companion guide for exact commands, external output directories,
-resource requirements and current run records. Run paper commands from the
-assembled workspace, not this package checkout. A passing package test does
-not establish end-to-end reproduction of the paper.
+The `smoke` profile checks installation and representative workflows. The
+`paper` profile uses fewer simulation replicates and reuses the saved ACTG fit.
+The `full` profile runs the registered simulations and refits the primary
+ACTG model. It uses archived ACTG screening, model-selection and
+gap-sensitivity results and the bundled Windows missingness results.
+`START-HERE.md` also explains how to stage the verified manuscript assets.

@@ -250,7 +250,7 @@ We can also visually inspect the response and dependence between timepoints usin
 
 So this informs our model that it's likely both the copula and marginal parameters (at least beyond the mean) will likely depend on time in some way. This can often be an important part of the distribution selection (see next section).
 
-```{r plot-dist, fig.width = 8.5, fig.height = 8.5, out.width = "88%", fig.alt = "Matrix plot of marginal response distributions and dependence by time."}
+```{r plot-dist, fig.width = 8.5, fig.height = 8.5, out.width = "88%", fig.alt = "Matrix plot of marginal response distributions and dependence by time.", dev.args = if (.Platform$OS.type == "windows" && capabilities("cairo")) list(type = "cairo") else list()}
 plot_dist(
   dataset,
   margin_dist = GG(mu.link = "log", sigma.link = "log", nu.link = "identity"),
@@ -478,9 +478,10 @@ sensitivity to plausible alternatives.
 
 The simulated missing values form observed prefixes followed by monotone
 dropout, which the default likelihood accepts without splitting a subject into
-independent observed segments. Intermittent gaps require the explicit
-`missingness = "segment"` sensitivity contract demonstrated in the
-[Inference](inference-uncertainty.html) workflow.
+independent observed segments. If intermittent gaps occur, the default
+`missingness = "auto"` warns and uses the segmented likelihood. Use
+`missingness = "error"` to fail fast, or request `missingness = "segment"`
+explicitly as in the [Inference](inference-uncertainty.html) workflow.
 
 The default `optimization = "joint"` updates the marginal parameters against
 the joint margin-copula objective. Use `optimization = "separate"` only when
@@ -669,26 +670,6 @@ effect for `sigma`, retaining treatment because it is part of the simulated
 data-generating structure.
 
 ```{r fit-sigma-compare}
-likelihood_compare(fit_sigmalineartime, fit_munotime)
-```
-
-In this realization, linear time for `sigma` uses fewer degrees of freedom and
-has lower AIC and BIC, so we use it in the working model. This comparison does
-not account for the preceding selection steps.
-
-For `nu`, we compare the working covariate forms with an intercept-only model.
-The comparison is exploratory because the candidates were informed by earlier
-fits and because smooth-term and family comparisons require more than a single
-post-selection p-value.
-
-```{r fit-nucompare}
-nu_candidates <- list(
-  intercept = fit_nuinterceptonly,
-  time = fit_nutimeonly,
-  treatment = fit_nutrtonly,
-  age_smooth = fit_nuageonly,
-  all_terms = fit_sigmalineartime
-)
 joint_criterion <- function(object, criterion) {
   value <- criterion(object)
   if (length(value) == 0L) {
@@ -703,6 +684,39 @@ joint_criterion <- function(object, criterion) {
   # Multi-component package results are ordered marginal, copula, joint.
   as.numeric(value[[length(value)]])
 }
+
+sigma_candidates <- list(
+  linear_time = fit_sigmalineartime,
+  factor_time = fit_munotime
+)
+data.frame(
+  model = names(sigma_candidates),
+  logLik = vapply(sigma_candidates, joint_criterion, numeric(1), criterion = logLik),
+  AIC = vapply(sigma_candidates, joint_criterion, numeric(1), criterion = AIC),
+  BIC = vapply(sigma_candidates, joint_criterion, numeric(1), criterion = BIC),
+  row.names = NULL
+)
+```
+
+In this realization, we use linear time for `sigma` as the illustrative
+working choice, guided by the lower-dimensional candidate and the displayed
+log likelihood, AIC, and BIC. This descriptive comparison does not account for
+the preceding selection steps. Likelihood-ratio inference would require
+nested candidates and adequately optimized fits; it is not used here.
+
+For `nu`, we compare the working covariate forms with an intercept-only model.
+The comparison is exploratory because the candidates were informed by earlier
+fits and because smooth-term and family comparisons require more than a single
+post-selection p-value.
+
+```{r fit-nucompare}
+nu_candidates <- list(
+  intercept = fit_nuinterceptonly,
+  time = fit_nutimeonly,
+  treatment = fit_nutrtonly,
+  age_smooth = fit_nuageonly,
+  all_terms = fit_sigmalineartime
+)
 data.frame(
   model = names(nu_candidates),
   logLik = vapply(nu_candidates, joint_criterion, numeric(1), criterion = logLik),
@@ -779,7 +793,7 @@ fit_inference_warnings <- character()
 fit_summary <- withCallingHandlers(
   tryCatch(
     summary(fit, vcov_method = "sandwich"),
-    error = function(e) e
+    gamlss_longitudinal_inference_unavailable = identity
   ),
   warning = function(w) {
     fit_inference_warnings <<- c(
@@ -789,7 +803,7 @@ fit_summary <- withCallingHandlers(
     invokeRestart("muffleWarning")
   }
 )
-inference_ready <- !inherits(fit_summary, "error")
+inference_ready <- !inherits(fit_summary, "gamlss_longitudinal_inference_unavailable")
 
 if (length(fit_inference_warnings)) {
   cat("Recorded inference warnings:\n")

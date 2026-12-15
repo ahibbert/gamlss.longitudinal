@@ -1,4 +1,6 @@
 .build_margin_eval_cache <- function(margin_dist, calc_d2 = FALSE) {
+  compatible_zisichel <- .gl_zisichel_density_compatibility_applies(margin_dist)
+  standard_zisichel <- if (compatible_zisichel) gamlss.dist::ZISICHEL() else NULL
   if (calc_d2 == TRUE) {
     to_include <- grepl("dld", names(margin_dist)) | grepl("d2ld", names(margin_dist))
   } else {
@@ -8,6 +10,26 @@
   margin_deriv_names <- names(margin_dist)[to_include]
   margin_deriv_cache <- lapply(margin_deriv_names, function(deriv_name) {
     FUN <- margin_dist[[deriv_name]]
+    if (compatible_zisichel) {
+      standard <- standard_zisichel[[deriv_name]]
+      derivative_environment <- environment(FUN)
+      upstream_namespace <- asNamespace("gamlss.dist")
+      standard_environment <- is.environment(derivative_environment) &&
+        (identical(derivative_environment, upstream_namespace) ||
+          identical(parent.env(derivative_environment), upstream_namespace))
+      if (is.function(standard) &&
+          standard_environment &&
+          !exists("dZISICHEL", envir = derivative_environment, inherits = FALSE) &&
+          identical(formals(FUN), formals(standard)) &&
+          identical(body(FUN), body(standard))) {
+        # Copy only a standard derivative closure. Its numerical nu derivatives
+        # must see the same corrected PMF as the likelihood, without changing
+        # the upstream namespace or a user-supplied derivative.
+        density_environment <- new.env(parent = environment(FUN))
+        density_environment$dZISICHEL <- .gl_zisichel_density
+        environment(FUN) <- density_environment
+      }
+    }
     list(name = deriv_name, FUN = FUN, args = formalArgs(FUN))
   })
 
@@ -23,6 +45,7 @@
     mode = "function",
     inherits = FALSE
   )
+  margin_dFUN <- .gl_resolve_margin_density(margin_dist, margin_dFUN)
 
   list(
     calc_d2 = calc_d2,
@@ -34,6 +57,64 @@
     force_scalar_family = .gl_margin_requires_scalar_calls(margin_dist$family[1]),
     family_call_cache = new.env(parent = emptyenv())
   )
+}
+
+# gamlss.dist 6.1-11 dZISICHEL compares rather than assigns positive log masses,
+# and its vector zero-mass assignment recycles an unsliced right-hand side.
+# Keep this compatibility repair confined to that release and standard inputs.
+.gl_zisichel_density_compatibility_applies <- function(margin_dist) {
+  identical(as.character(margin_dist$family[1L]), "ZISICHEL") &&
+    identical(utils::packageVersion("gamlss.dist"), package_version("6.1-11")) &&
+    !length(attr(margin_dist, "fixed_family_args", exact = TRUE)) &&
+    !length(attr(margin_dist, "margin_args_spec", exact = TRUE))
+}
+
+.gl_resolve_margin_density <- function(margin_dist, density) {
+  if (.gl_zisichel_density_compatibility_applies(margin_dist) &&
+      identical(density, get("dZISICHEL", asNamespace("gamlss.dist")))) {
+    return(.gl_zisichel_density)
+  }
+  density
+}
+
+# Standard zero-inflated Sichel PMF, retaining the base family's natural
+# parameterization. Evaluate only finite, nonmissing supported observations:
+# the underlying compiled Sichel evaluator cannot safely consume NA responses.
+.gl_zisichel_density <- function(x, mu = 1, sigma = 1, nu = -0.5,
+                                tau = 0.1, log = FALSE) {
+  args <- list(x = x, mu = mu, sigma = sigma, nu = nu, tau = tau)
+  lengths <- vapply(args, length, integer(1))
+  if (any(lengths == 0L)) return(numeric())
+  n <- max(lengths)
+  args <- lapply(args, rep_len, length.out = n)
+  if (any(args$mu <= 0, na.rm = TRUE)) stop("mu must be greater than 0", call. = FALSE)
+  if (any(args$sigma <= 0, na.rm = TRUE)) stop("sigma must be greater than 0", call. = FALSE)
+  if (any(args$tau <= 0 | args$tau >= 1, na.rm = TRUE)) {
+    stop("tau must be between 0 and 1", call. = FALSE)
+  }
+  out <- rep(NA_real_, n)
+  present <- Reduce(`&`, lapply(args, function(value) !is.na(value)))
+  outside <- present & (args$x < 0 | is.infinite(args$x))
+  out[outside] <- -Inf
+  rows <- which(present & !outside)
+  if (length(rows)) {
+    active <- lapply(args, `[`, rows)
+    log_base <- gamlss.dist::dSICHEL(
+      active$x, mu = active$mu, sigma = active$sigma, nu = active$nu,
+      log = TRUE
+    )
+    log_mass <- log1p(-active$tau) + log_base
+    zero <- active$x == 0
+    if (any(zero)) {
+      log_zero <- log(active$tau[zero])
+      largest <- pmax(log_zero, log_mass[zero])
+      log_mass[zero] <- largest + log(
+        exp(log_zero - largest) + exp(log_mass[zero] - largest)
+      )
+    }
+    out[rows] <- log_mass
+  }
+  if (isTRUE(log)) out else exp(out)
 }
 
 .gl_margin_requires_scalar_calls <- function(family) {

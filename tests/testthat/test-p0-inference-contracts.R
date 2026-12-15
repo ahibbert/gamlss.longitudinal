@@ -11,7 +11,8 @@ test_that("inference registry is complete, unique, and explicit about scope", {
   expect_true(all(nzchar(unlist(contracts, use.names = FALSE))))
   expect_setequal(contracts$contract_id, c(
     "fixed_hessian_analytical", "fixed_hessian_numerical",
-    "fixed_sandwich_cluster", "smooth_penalized_conditional",
+    "fixed_sandwich_cluster", "joint_penalized_inverse",
+    "smooth_penalized_conditional",
     "bootstrap_parametric_fixed", "bootstrap_cluster_fixed", "wald_fixed",
     "likelihood_ratio_nested", "confint_fixed", "prediction_mu_delta",
     "fitted_distribution_plugin", "marginal_effect_mu_delta",
@@ -23,6 +24,11 @@ test_that("inference registry is complete, unique, and explicit about scope", {
   expect_match(fixed$conditioning, "smooth")
   expect_match(fixed$omitted_uncertainty, "fixed-smooth")
   expect_match(fixed$omitted_uncertainty, "smoothing-parameter")
+
+  joint <- contracts[contracts$contract_id == "joint_penalized_inverse", ]
+  expect_match(joint$estimand, "fixed and constrained smooth")
+  expect_match(joint$coefficient_blocks, "fixed, smooth")
+  expect_match(joint$approximation, "not frequentist penalized sampling covariance")
 
   prediction <- contracts[contracts$contract_id == "prediction_mu_delta", ]
   expect_match(prediction$coefficient_blocks, "mu fixed")

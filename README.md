@@ -1,11 +1,10 @@
-# gamlss.longitudinal: a flexible framework for fitting longitudinal models with gamlss margins and copula dependence
+# gamlss.longitudinal
 
-`gamlss.longitudinal` fits longitudinal GAMLSS models with flexible marginal distributions and first-order copula dependence across repeated measurements. Any parameter of the marginal distribution or copula can depend on covariates, so strong time or covariate effects on distributional shape or correlation can be accurately captured. The model provides a great alternative to standard models such as the GEE when a longitudinal analysis needs more than a marginal mean and exponential family distributions, and more control over the dependence structure: changing scale, skewness, tails, quantiles, probabilities, or within-subject dependence.
+Fit longitudinal GAMLSS models with first-order copula dependence. Covariates
+can enter the predictors for the marginal distributions and for within-subject
+dependence.
 
-The package is in an early CRAN/JSS hardening stage. The exported modelling,
-prediction, simulation, diagnostics, and benchmark helper APIs are intended to
-be reviewable, but remaining review TODOs are tracked explicitly in the
-standards crosswalk.
+The package is under active development.
 
 ## Install
 
@@ -39,24 +38,15 @@ Reference guides for specific parts of the workflow:
 
 ## Review and reproducibility
 
-Package and statistical-software review starts in [REVIEW.md](REVIEW.md).
-The [standards crosswalk](inst/standards/ropensci-srr-compliance.md) records
-standards evidence and remaining work; [method traceability](inst/standards/method-traceability.csv)
-maps package source files to tests.
+For package review, see [REVIEW.md](REVIEW.md). For the paper, open
+[START-HERE.md](https://github.com/ahibbert/gamlss.longitudinal/releases/download/paper-replication-v17/START-HERE.md)
+and choose the appropriate asset from the [v17 release](https://github.com/ahibbert/gamlss.longitudinal/releases/tag/paper-replication-v17).
 
-Paper replication lives in the separate
-[paper repository](https://github.com/ahibbert/working-paper-gamlss-long).
-Its [reviewer guide](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/REVIEWER.md)
-and [current results guide](https://github.com/ahibbert/working-paper-gamlss-long/blob/main/paper/CURRENT-RESULTS.md)
-are published in that private repository and require granted access. They describe
-the consolidated author results, exact source pairing and known GEE limitation.
-The complete reviewer release remains in preparation. Use the exact software and paper revisions named in the eventual
-release record, for either clones or archives; do not mix branch heads.
-
-That guide defines workspace assembly, the `smoke`, `paper` and `full` paper
-profiles, outputs and release checks. Package tests and the new-user smoke test
-do not establish that those paper profiles reproduce the manuscript. See also
-[vignettes/jss-start-here.Rmd](vignettes/jss-start-here.Rmd) for the package tour.
+| Task | Release asset |
+| --- | --- |
+| Inspect the pinned code without running Python | `gamlss-longitudinal-v17-matched-source.zip` |
+| Run the replication profiles | `gamlss-longitudinal-reviewer-v17.tar.gz` |
+| Stage the 42 verified manuscript files | `gamlss-longitudinal-v17-publication-replay.zip` |
 
 ## References
 
@@ -66,5 +56,3 @@ The motivating bivariate-methods comparison is:
 Sareff-Hibbert, A. *A comparison between copula-based, mixed model, and
 estimating equation methods for regression of bivariate correlated data*.
 <https://arxiv.org/abs/2410.11892>
-
-The full paper covering the package is a work in progress, link to be added as it becomes available.
